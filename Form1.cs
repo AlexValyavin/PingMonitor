@@ -11,7 +11,7 @@ namespace PingMonitor
         private const int TileWidth = 240;
         private const int TileHeight = 110;
         private const int MarginSize = 10;
-        private const int MinWindowWidth = 780;
+        private const int MinWindowWidth = 850;
         private static readonly Color IconColor = Theme.Icon;
 
         private TextBox textBoxName;
@@ -139,10 +139,10 @@ namespace PingMonitor
             // Колонки: режим | IP/ID | имя | добавить | пусто | иконки
             // Процентные колонки — адаптируются при ресайзе окна
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));   // Режим/Шаблон
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));     // IP / ID
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));     // IP / ID
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22));     // Имя
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92));    // Добавить
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48));     // spacer
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38));     // spacer
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 200));   // иконки
 
             header.RowStyles.Add(new RowStyle(SizeType.Absolute, 20));
@@ -170,12 +170,14 @@ namespace PingMonitor
 
             lblPrefix = new Label { Text = "", ForeColor = Color.White, AutoSize = true,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold), BackColor = Color.Transparent,
-                Dock = DockStyle.Left, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(0, 0, 4, 0) };
+                Dock = DockStyle.Left, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(0, 0, 4, 0),
+                MaximumSize = new Size(55, 0) };   // не даём длинному префиксу съесть поле ввода
             lblPrefix.MouseDown += DragWindow;
 
             lblSuffix = new Label { Text = "", ForeColor = Color.White, AutoSize = true,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold), BackColor = Color.Transparent,
-                Dock = DockStyle.Right, TextAlign = ContentAlignment.MiddleRight, Padding = new Padding(4, 0, 0, 0) };
+                Dock = DockStyle.Right, TextAlign = ContentAlignment.MiddleRight, Padding = new Padding(4, 0, 0, 0),
+                MaximumSize = new Size(100, 0) };   // не даём длинному суффиксу съесть поле ввода
             lblSuffix.MouseDown += DragWindow;
 
             textBoxIP.Font = fontInputs;
@@ -184,6 +186,7 @@ namespace PingMonitor
             textBoxIP.BorderStyle = BorderStyle.FixedSingle;
             textBoxIP.Dock = DockStyle.Fill;
             textBoxIP.Margin = new Padding(0);
+            textBoxIP.MinimumSize = new Size(50, 0);   // поле ввода не должно схлопываться в ноль под суффиксом
             textBoxIP.KeyDown += (s, ev) => { if (ev.KeyCode == Keys.Enter) { textBoxName.Focus(); ev.Handled = true; ev.SuppressKeyPress = true; } };
 
             // Dock-порядок: fill первым, потом left/right поверх него
