@@ -31,3 +31,70 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (!(Test-Path bin/Release/PingMonitor.exe)) { throw "Missing executable" }
           if ((Get-FileHash LICENSE).Hash -ne (Get-FileHash bin/Release/LICENSE).Hash) { throw "License mismatch" }
+      - name: Package and test the extracted application
+        shell: pwsh
+        run: |
+          $files = 'bin/Release/PingMonitor.exe', 'bin/Release/PingMonitor.exe.config', 'bin/Release/LICENSE'
+          foreach ($file in $files) { if (!(Test-Path $file)) { throw "Missing $file" } }
+          $version = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path $files[0]).Path).Version.ToString(3)
+          $archive = "PingMonitor-$version.zip"
+          New-Item -ItemType Directory dist | Out-Null
+          Compress-Archive -Path $files -DestinationPath "dist/$archive"
+          Expand-Archive "dist/$archive" -DestinationPath smoke
+          foreach ($file in $files) {
+            $copy = Join-Path smoke (Split-Path $file -Leaf)
+            if ((Get-FileHash $file).Hash -ne (Get-FileHash $copy).Hash) { throw "Mismatch: $file" }
+          }
+          $app = Start-Process -FilePath (Resolve-Path smoke/PingMonitor.exe).Path -WorkingDirectory (Resolve-Path smoke).Path -PassThru
+          try {
+            if (!$app.WaitForInputIdle(15000)) { throw "Application did not initialize" }
+            for ($i=0; $i -lt 30; $i++) {
+              $app.Refresh()
+              if ($app.HasExited) { throw "Application exited early" }
+              if ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -like '*PingMonitor*' -and $app.Responding) { break }
+              Start-Sleep -Milliseconds 500
+            }
+            if ($i -eq 30) { throw "No responsive PingMonitor window" }
+            Write-Host "Verified application window: $($app.MainWindowTitle)"
+            if (!$app.CloseMainWindow() -or !$app.WaitForExit(10000) -or $app.ExitCode -ne 0) { throw "Application failed to close cleanly" }
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
+          $hash = (Get-FileHash "dist/$archive" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $archive" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: PingMonitor-Windows
+          path: dist/
+          if-no-files-found: error
+  release:
+    needs: [build, secrets]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'AlexValyavin/PingMonitor' && github.event.head_commit.message == 'Release PingMonitor v1.0.1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: PingMonitor-Windows
+      - name: Verify and publish Windows release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS.txt
+          unzip -t PingMonitor-1.0.1.zip
+          cat > notes.md <<'NOTES'
+          Скачайте **PingMonitor-1.0.1.zip**, распакуйте в отдельную папку и запустите **PingMonitor.exe**. Установка не нужна. Требуется Windows с .NET Framework 4.7.2 или новее.
+
+          - Добавлена проверка адресов перед запуском Ping и Trace Route.
+          - Исправлено отображение поля ввода с длинными шаблонами.
+          - Обновлены условия использования. С версии 1.0.1 программа бесплатна только для некоммерческого использования. Для использования в бизнесе требуется предварительное письменное разрешение правообладателя. [Полная лицензия](https://github.com/AlexValyavin/PingMonitor/blob/v1.0.1/LICENSE) входит в архив.
+
+          Рекомендуем обновиться с версии 1.0.0. Контрольная сумма SHA-256 опубликована в SHA256SUMS.txt.
+          NOTES
+          gh release create v1.0.1 --target "$GITHUB_SHA" --draft --title "PingMonitor 1.0.1 для Windows" --notes-file notes.md PingMonitor-1.0.1.zip SHA256SUMS.txt
+          gh release download v1.0.1 --dir verify
+          (cd verify && sha256sum --check ../SHA256SUMS.txt)
+          gh release edit v1.0.1 --draft=false --latest
