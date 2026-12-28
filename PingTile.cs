@@ -228,6 +228,36 @@ namespace PingMonitor
             form.ShowDialog();
         }
 
+        private void RunDiagnostic(bool continuousPing)
+        {
+            // Validate here too: pinned addresses may come from an older settings file.
+            string host = (_address ?? "").Trim();
+            if (host.Length == 0 || host.Length > 255 || host[0] == '-' ||
+                !System.Text.RegularExpressions.Regex.IsMatch(host, @"\A[\p{L}0-9._:-]+(?:%[0-9]+)?\z") ||
+                Uri.CheckHostName(host) == UriHostNameType.Unknown)
+            {
+                MessageBox.Show(Lang.Get("invalid_host"));
+                return;
+            }
+
+            // Keep the console open, disable cmd AutoRun and use only system tools.
+            string command = continuousPing ? @".\ping.exe -t" : @".\tracert.exe";
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = System.IO.Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+                    WorkingDirectory = Environment.SystemDirectory,
+                    UseShellExecute = false,
+                    Arguments = $"/d /k {command} {host}"
+                })?.Dispose();
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+
         private void InitializeCustomUI()
         {
             this.Size = new Size(TileWidth, TileHeight);
@@ -367,8 +397,9 @@ namespace PingMonitor
             // -----------------------------------------
 
             menu.Items.Add(Lang.Get("log"), null, (s, e) => ShowLogWindow());
-            menu.Items.Add(Lang.Get("cmd_ping"), null, (s, e) => { try { Process.Start("cmd.exe", $"/k ping {_address} -t"); } catch { } });
-            menu.Items.Add(Lang.Get("tracert"), null, (s, e) => { try { Process.Start("cmd.exe", $"/k tracert {_address}"); } catch { } });
+            menu.Items.Add(Lang.Get("cmd_ping"), null, (s, e) => RunDiagnostic(true));
+            menu.Items.Add(Lang.Get("tracert"), null, (s, e) => RunDiagnostic(false));
+
             var itemGraph = new ToolStripMenuItem(Lang.Get("show_graph")) { Checked = _showGraph, CheckOnClick = true };
             itemGraph.Click += (s, e) => { _showGraph = itemGraph.Checked; Invalidate(); };
             menu.Items.Add(itemGraph);

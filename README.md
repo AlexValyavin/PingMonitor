@@ -2,7 +2,7 @@
 
 [![Platform](https://img.shields.io/badge/platform-Windows-blue)](https://github.com/AlexValyavin/PingMonitor)
 [![.NET](https://img.shields.io/badge/.NET-4.7.2-purple)](https://dotnet.microsoft.com/)
-[![License](https://img.shields.io/badge/license-Freeware-green)](LICENSE)
+[![License](https://img.shields.io/badge/license-Non--commercial-orange)](LICENSE)
 
 **Компактный инструмент для мониторинга доступности сетевых узлов.**  
 Одно окно вместо множества `cmd ping -t`. Цветовая индикация, живые графики, звуковые уведомления.
@@ -31,20 +31,28 @@
 
 ![main-light](screenshots/main-light.png)
 
-## Установка
+## Сборка и запуск
 
-1. Скачайте `PingMonitor.exe` из [Releases](https://github.com/AlexValyavin/PingMonitor/releases)
-2. Запустите (не требует установки, portable)
+Для текущей версии используйте Windows и Visual Studio с компонентами
+«Разработка классических приложений .NET» и .NET Framework 4.7.2 Developer Pack.
+В Developer Command Prompt выполните
 
-*Требуется .NET Framework 4.7.2+ (есть в Windows 10/11 из коробки)*
-
-## Сборка из исходников
-
-```bash
+```bat
 git clone https://github.com/AlexValyavin/PingMonitor.git
 cd PingMonitor
-# Откройте .sln в Visual Studio 2022+ или соберите через dotnet build
+msbuild PingMonitor.csproj /p:Configuration=Release
 ```
+
+Запустите `bin\Release\PingMonitor.exe`. Для запуска требуется .NET Framework 4.7.2
+или новее. Храните файл `LICENSE` вместе с программой.
+
+> Старый [релиз v1.0.0](https://github.com/AlexValyavin/PingMonitor/releases/tag/v1.0.0)
+> содержит прежние условия и не включает последние исправления безопасности.
+> Рекомендуем собрать текущую версию.
+
+Настройки, включая закреплённые адреса, хранятся в
+`%APPDATA%\PingMonitor\settings.xml`. Перед публикацией журналов и снимков
+экрана скройте адреса узлов, имена устройств и личные данные.
 
 ## Скриншоты
 
@@ -65,4 +73,11 @@ cd PingMonitor
 
 ## Лицензия
 
-Freeware. Разрешено использование в личных и коммерческих целях. Запрещена продажа программы или её модификаций.
+Начиная с версии 1.0.1 PingMonitor бесплатен для некоммерческого использования.
+Для использования в бизнесе, в том числе внутри компании и при оказании
+платных услуг, требуется предварительное письменное разрешение правообладателя.
+Изменять код можно для собственных некоммерческих целей. Бесплатно
+распространять можно только неизменённые копии с [полным текстом лицензии](LICENSE).
+
+**Non-commercial use only.** Commercial use, including internal business use,
+requires prior written permission. See [LICENSE](LICENSE) for the full terms.

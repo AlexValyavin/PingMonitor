@@ -24,3 +24,22 @@ Thumbs.db
 article.md
 article-pikabu.md
 screenshots/taskbar-*.png
+
+# Local monitoring data and credentials
+settings.xml
+*.log
+*.pubxml
+*.pubxml.user
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+*.jks
+*.kdbx
+secrets.json
+credentials.json
+publish/

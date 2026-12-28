@@ -40,6 +40,7 @@ namespace PingMonitor
             Ru["period_6h"] = "6 часов";                        En["period_6h"] = "6 hours";
             Ru["period_all"] = "С начала запуска";              En["period_all"] = "Since start";
             Ru["log"] = "📄 Журнал событий";                    En["log"] = "📄 Event log";
+            Ru["invalid_host"] = "Укажите IP-адрес или имя узла."; En["invalid_host"] = "Enter an IP address or host name.";
             Ru["cmd_ping"] = "Открыть CMD (Ping -t)";           En["cmd_ping"] = "Open CMD (Ping -t)";
             Ru["tracert"] = "Trace Route";                      En["tracert"] = "Trace Route";
             Ru["show_graph"] = "Показывать график";             En["show_graph"] = "Show graph";
