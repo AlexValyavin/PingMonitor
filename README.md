@@ -7,6 +7,12 @@
 **Компактный инструмент для мониторинга доступности сетевых узлов.**  
 Одно окно вместо множества `cmd ping -t`. Цветовая индикация, живые графики, звуковые уведомления.
 
+**[Скачать PingMonitor 1.0.1 для Windows (ZIP)](https://github.com/AlexValyavin/PingMonitor/releases/download/v1.0.1/PingMonitor-1.0.1.zip)** · [Описание выпуска и контрольная сумма](https://github.com/AlexValyavin/PingMonitor/releases/tag/v1.0.1)
+
+Распакуйте архив в отдельную папку и запустите `PingMonitor.exe`.
+Установка не нужна. Требуется .NET Framework 4.7.2 или новее.
+Бесплатно для [некоммерческого использования](LICENSE).
+
 ![main-dark](screenshots/main-dark.png)
 
 ---
@@ -31,9 +37,9 @@
 
 ![main-light](screenshots/main-light.png)
 
-## Сборка и запуск
+## Сборка из исходников
 
-Для текущей версии используйте Windows и Visual Studio с компонентами
+Для сборки используйте Windows и Visual Studio с компонентами
 «Разработка классических приложений .NET» и .NET Framework 4.7.2 Developer Pack.
 В Developer Command Prompt выполните
 
@@ -48,7 +54,7 @@ msbuild PingMonitor.csproj /p:Configuration=Release
 
 > Старый [релиз v1.0.0](https://github.com/AlexValyavin/PingMonitor/releases/tag/v1.0.0)
 > содержит прежние условия и не включает последние исправления безопасности.
-> Рекомендуем собрать текущую версию.
+> Рекомендуем обновиться до версии 1.0.1.
 
 Настройки, включая закреплённые адреса, хранятся в
 `%APPDATA%\PingMonitor\settings.xml`. Перед публикацией журналов и снимков
